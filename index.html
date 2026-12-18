@@ -245,6 +245,24 @@ nav.top{overflow-x:auto;scrollbar-width:none}nav.top a{padding:8px 10px}
 .cpage{max-width:360px;margin:0 auto;border:1px solid var(--line);border-radius:18px;overflow:hidden}
 .cpage .ct{background:var(--br);color:#fff;padding:14px;font-family:Montserrat,sans-serif}
 .cpage .cb{padding:14px;display:grid;gap:10px}
+/* задачи */
+.tsec{font:700 16px Montserrat,sans-serif;margin:18px 0 8px;display:flex;gap:8px;align-items:center}
+.tsec span{font:600 13px Inter,sans-serif;color:var(--mute)}
+.tsec.over{color:var(--warn)}
+.task2{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.task2.over{border-left:4px solid var(--warn)}
+.task2.dn{opacity:.65}.task2.dn .t{text-decoration:line-through}
+.tdone{width:42px;height:42px;border-radius:50%;border:2px solid var(--line);background:none;font-size:18px;font-weight:700;color:transparent;flex:none}
+.tdone:hover{border-color:var(--ok);color:var(--ok)}
+.tdone.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.tb{flex:1;cursor:pointer;min-width:0}
+.tb .t{font-weight:600}.tb .ti{margin-right:6px}
+.tb .m{font-size:13px;color:var(--mute)}
+.ta{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.thelp ol{margin:0 0 10px;padding-left:20px}.thelp li{margin:4px 0}
+.tpl button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mbox .tpl{flex-wrap:wrap;overflow:visible;padding-bottom:0}.mbox .tpl button{flex:none}.mbox{max-height:92vh;overflow:auto}
+@media(max-width:760px){.task2{flex-wrap:wrap}.ta{width:100%;justify-content:flex-start;padding-left:54px}}
 /* modal & toast */
 .modal{position:fixed;inset:0;display:none;place-items:center;z-index:20;background:rgba(0,0,0,.4);padding:16px}
 .modal.on{display:grid}
@@ -688,6 +706,69 @@ document.addEventListener('input',e=>{if(e.target.id==='gq'){S.gq=e.target.value
 document.addEventListener('keydown',e=>{if(e.target.id==='gq'&&e.key==='Enter'){S.q=S.gq;$('#gres').classList.remove('on');location.hash='#clients';render()}});
 function hdr(){applyTheme();const n=S.role==='o'?'Анна':(USERS[me()]?.n||'');const a=$('#meav');if(a)a.textContent=n.slice(0,2)}
 
+/* ===== задачи: понятный экран, результат и следующий шаг (прототип) ===== */
+const st0f=()=>new Date(ymd(now)+'T00:00').getTime();
+const TKIND=[['Позвонить','📞'],['Написать','💬'],['Напомнить о встрече','⏰'],['Отправить оффер','📄'],['Проверить оплату','₽']];
+const tIcon=x=>{x=x.toLowerCase();return /звон/.test(x)?'📞':/оплат|сч[её]т/.test(x)?'₽':/оффер|договор|документ|подборк/.test(x)?'📄':/напомн|встреч|кастинг/.test(x)?'⏰':/напис|ответ|сообщ|окна|номер|касани/.test(x)?'💬':'•'};
+const QDATE=[['Через час',()=>Date.now()+3600e3],['Сегодня вечером',()=>at(0,18)],['Завтра утром',()=>at(1,10)],['Через 3 дня',()=>at(3,11)],['Через неделю',()=>at(7,11)]];
+function vTasks(){const g=myTasks(),st0=st0f(),n=g.over.length+g.today.length,B=S.role!=='m'&&S.role!=='b';
+ const doneT=S.tasks.filter(t=>t.done&&t.done>=st0&&(B||t.resp===me())&&sees(dealOf(t.deal))).sort((a,b)=>b.done-a.done);
+ const row=t=>{const d=dealOf(t.deal),over=!t.done&&t.due<st0;return`<div class="task2 ${over?'over':''} ${t.done?'dn':''}">
+  ${t.done?`<button class="tdone on" data-tundo="${t.id}" title="Вернуть в работу" aria-label="Вернуть в работу">✓</button>`:`<button class="tdone" data-tdone="${t.id}" title="Отметить: сделано" aria-label="Отметить: сделано">✓</button>`}
+  <div class="tb" data-open="${d.id}"><div class="t"><span class="ti">${tIcon(t.text)}</span>${esc(t.text)}</div>
+  <div class="m">${over?'<b style="color:var(--warn)">просрочено</b> · ':''}${fmt(t.due)} · <u>${esc(title(d))}</u>${d.child?' ('+esc(d.parent)+')':''} · ${esc(d.stage)} <span class="chip ch">${d.ch}</span>${B?' · '+esc(USERS[t.resp]?.n||''):''}${t.result?'<br>Результат: '+esc(t.result):''}</div></div>
+  ${t.done?'':`<div class="ta"><button class="btn s" data-open="${d.id}">Открыть клиента</button><button class="btn s" data-tmove="${t.id}">Перенести</button></div>`}</div>`};
+ const sec=(h,list,cls)=>list.length?`<h2 class="tsec ${cls||''}">${h}<span>${list.length}</span></h2>${list.map(row).join('')}`:'';
+ return`<div style="max-width:980px"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><h1>${S.role==='m'||S.role==='b'?'Ваш день':'Задачи отдела'}</h1><p class="sub" style="margin:0">${n?`На сегодня ${n} ${n===1?'дело':n<5?'дела':'дел'}, из них просрочено ${g.over.length}.`:'На сегодня всё сделано.'}</p></div><button class="btn p" id="newtask">+ Новая задача</button></div>
+ ${S.thelp===false?'<p class="note" style="margin:10px 0 0"><a id="thelpon" style="cursor:pointer;text-decoration:underline">Как работать с задачами?</a></p>':`<div class="box thelp"><h3>Как работать с задачами</h3><ol>
+  <li><b>Задача — это напоминание, что сделать с клиентом и когда.</b> Сверху то, что горит: просроченное, ниже дела на сегодня.</li>
+  <li><b>Нажмите на задачу</b> — откроется окно клиента с перепиской. Там и делаете дело: пишете, звоните, записываете на кастинг.</li>
+  <li><b>Сделали — нажмите кружок ✓.</b> Система спросит, чем закончилось и какой следующий шаг, чтобы у каждого клиента всегда было следующее действие.</li>
+  <li><b>Не успеваете</b> — «Перенести» на час, вечер, завтра. Просроченные задачи видит руководитель.</li></ol>
+  <button class="btn s" id="thelpoff">Понятно, скрыть</button></div>`}
+ <div style="margin-top:16px">${sec('Просрочено',g.over,'over')}${sec('Сегодня',g.today)}${sec('Завтра и позже',g.later)}${sec('Сделано сегодня',doneT,'dn')}${!g.over.length&&!g.today.length&&!g.later.length?'<div class="empty">Задач нет. Новые появятся сами, когда придут заявки, или поставьте задачу кнопкой «Новая задача».</div>':''}</div></div>`}
+let tdm={id:null,res:'',next:'task',nt:'',nd:null,ndl:''};
+function doneModal(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;const d=dealOf(t.deal);if(tdm.id!==id)tdm={id,res:'',next:'task',nt:'',nd:QDATE[2][1](),ndl:QDATE[2][0]};
+ modal(`<h3>Сделано: ${esc(t.text)}</h3><p class="note" style="margin:0 0 10px">${esc(title(d))}${d.child?' · '+esc(d.parent):''}</p>
+ <div class="fld"><label for="tres">Чем закончилось</label><div class="tpl" style="margin-bottom:6px">${['Договорились','Не ответил(а)','Попросил(а) перезвонить','Записан(а) на кастинг','Отказ'].map(x=>`<button type="button" data-tres="${x}">${x}</button>`).join('')}</div><textarea id="tres" placeholder="Коротко, для себя и коллег: результат попадёт в историю клиента">${esc(tdm.res)}</textarea></div>
+ <div class="fld" style="margin-top:12px"><label>Следующий шаг с клиентом</label>
+  <label class="row" style="gap:8px;margin:4px 0"><input type="radio" name="tnext" value="task" ${tdm.next==='task'?'checked':''}> Поставить следующую задачу</label>
+  ${tdm.next==='task'?`<div style="padding-left:26px;display:grid;gap:6px"><div class="tpl">${TKIND.map(k=>`<button type="button" data-tkind="${k[0]}">${k[1]} ${k[0]}</button>`).join('')}</div><input type="text" id="tnt" placeholder="Что сделать дальше" value="${esc(tdm.nt)}">
+   <div class="tpl">${QDATE.map(([l])=>`<button type="button" data-tqd="${l}" class="${tdm.ndl===l?'on':''}">${l}</button>`).join('')}</div><span class="m" style="color:var(--mute);font-size:13px">Срок: ${fmt(tdm.nd)}</span></div>`:''}
+  <label class="row" style="gap:8px;margin:4px 0"><input type="radio" name="tnext" value="none" ${tdm.next==='none'?'checked':''}> Следующий шаг не нужен (сделка закрыта или клиент уже записан)</label></div>
+ <div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn" data-mclose>Отмена</button><button class="btn p" id="tdok">Сохранить</button></div>`)}
+function moveModal(id){const t=S.tasks.find(x=>x.id===id);modal(`<h3>Перенести задачу</h3><p class="note" style="margin:0 0 10px">${esc(t.text)} · сейчас ${fmt(t.due)}</p><div class="tpl">${QDATE.map(([l])=>`<button type="button" data-tmv="${l}" data-tid="${id}">${l}</button>`).join('')}</div>
+ <div class="row" style="margin-top:10px"><input type="date" id="tmvd" value="${ymd(at(1))}" style="flex:0 1 180px"><input type="time" id="tmvt" value="11:00" style="flex:0 1 120px"><button class="btn" id="tmvok" data-tid="${id}">Перенести на эту дату</button></div>
+ <div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn" data-mclose>Отмена</button></div>`)}
+let ntm={deal:null,txt:'',nd:QDATE[1][1](),ndl:QDATE[1][0]};
+function newTaskModal(){const ds=vis().filter(d=>kindOf(d.stage)==='open').sort((a,b)=>a.parent.localeCompare(b.parent,'ru'));if(!ntm.deal||!ds.some(d=>d.id===ntm.deal))ntm.deal=ds[0]?.id;
+ modal(`<h3>Новая задача</h3><div style="display:grid;gap:10px"><div class="fld"><label for="ntd">Клиент</label><select class="f" id="ntd">${ds.map(d=>`<option value="${d.id}" ${d.id===ntm.deal?'selected':''}>${esc(d.parent)}${d.child?' → '+esc(d.child):''} · ${esc(d.stage)}</option>`).join('')}</select></div>
+ <div class="fld"><label for="ntt">Что сделать</label><div class="tpl" style="margin-bottom:6px">${TKIND.map(k=>`<button type="button" data-ntk="${k[0]}">${k[1]} ${k[0]}</button>`).join('')}</div><input type="text" id="ntt" value="${esc(ntm.txt)}" placeholder="Например: позвонить маме после 18:00"></div>
+ <div class="fld"><label>Когда</label><div class="tpl">${QDATE.map(([l])=>`<button type="button" data-ntq="${l}" class="${ntm.ndl===l?'on':''}">${l}</button>`).join('')}</div><span style="color:var(--mute);font-size:13px">Срок: ${fmt(ntm.nd)}</span></div></div>
+ <div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn" data-mclose>Отмена</button><button class="btn p" id="ntok">Поставить</button></div>`)}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-tdone],[data-tundo],[data-tmove],[data-tres],[data-tkind],[data-tqd],[data-tmv],[data-ntk],[data-ntq],#tdok,#tmvok,#newtask,#ntok,#thelpoff,#thelpon');if(!el)return;const ds=el.dataset;
+ const keep=()=>{if($('#tres'))tdm.res=$('#tres').value;if($('#tnt'))tdm.nt=$('#tnt').value};
+ if(ds.tdone)doneModal(+ds.tdone);
+ if(ds.tundo){const k=S.tasks.find(x=>x.id===+ds.tundo);k.done=null;toast('Задача снова в работе');render()}
+ if(ds.tmove)moveModal(+ds.tmove);
+ if(ds.tres){const a=$('#tres');a.value=a.value?a.value+'. '+ds.tres:ds.tres;tdm.res=a.value}
+ if(ds.tkind){keep();tdm.nt=ds.tkind;doneModal(tdm.id)}
+ if(ds.tqd){keep();const q=QDATE.find(x=>x[0]===ds.tqd);tdm.nd=q[1]();tdm.ndl=q[0];doneModal(tdm.id)}
+ if(el.id==='tdok'){keep();const t=S.tasks.find(x=>x.id===tdm.id),d=dealOf(t.deal);if(tdm.next==='task'&&!tdm.nt.trim())return toast('Напишите следующий шаг или выберите «не нужен»');
+  t.done=Date.now();t.result=tdm.res.trim();S.notes.push({id:++seq,deal:d.id,u:me(),t:Date.now(),x:'Задача «'+t.text+'» выполнена'+(t.result?'. Результат: '+t.result:'')});
+  if(tdm.next==='task')S.tasks.push({id:++seq,deal:d.id,text:tdm.nt.trim(),due:tdm.nd,resp:t.resp,done:null});
+  const nt=tdm.next==='task';tdm={id:null};mclose();toast(nt?'Готово. Следующая задача поставлена':'Готово. Задача выполнена');refresh()}
+ if(ds.tmv){const t=S.tasks.find(x=>x.id===+ds.tid),q=QDATE.find(x=>x[0]===ds.tmv);t.due=q[1]();dealOf(t.deal).hist.push({t:Date.now(),k:'Задача · '+(S.role==='o'?'Анна':USERS[me()].n),x:'«'+t.text+'» перенесена на '+fmt(t.due)});mclose();toast('Перенесено: '+fmt(t.due));refresh()}
+ if(el.id==='tmvok'){const t=S.tasks.find(x=>x.id===+ds.tid),v=new Date($('#tmvd').value+'T'+($('#tmvt').value||'11:00')).getTime();if(!v)return toast('Выберите дату');t.due=v;mclose();toast('Перенесено: '+fmt(v));refresh()}
+ if(el.id==='newtask'){ntm={deal:S.open||null,txt:'',nd:QDATE[1][1](),ndl:QDATE[1][0]};newTaskModal()}
+ if(ds.ntk){ntm.deal=+$('#ntd').value;ntm.txt=ds.ntk;newTaskModal()}
+ if(ds.ntq){ntm.deal=+$('#ntd').value;ntm.txt=$('#ntt').value;const q=QDATE.find(x=>x[0]===ds.ntq);ntm.nd=q[1]();ntm.ndl=q[0];newTaskModal()}
+ if(el.id==='ntok'){const x=$('#ntt').value.trim(),id=+$('#ntd').value;if(!x)return toast('Напишите, что сделать');const d=dealOf(id);S.tasks.push({id:++seq,deal:id,text:x,due:ntm.nd,resp:d.resp||me(),done:null});mclose();toast('Задача поставлена: '+fmt(ntm.nd));render()}
+ if(el.id==='thelpoff'){S.thelp=false;render()}
+ if(el.id==='thelpon'){S.thelp=true;render()}
+ save()});
+document.addEventListener('change',e=>{if(e.target.name==='tnext'){if($('#tres'))tdm.res=$('#tres').value;if($('#tnt'))tdm.nt=$('#tnt').value;tdm.next=e.target.value;doneModal(tdm.id)}});
+
 const hot=window.claude?.hot;
 const cid=()=>S.open||(cur()==='dialogs'?S.chat:null);
 const save=()=>hot?.snapshot?.(()=>({S,seq}));
@@ -712,12 +793,6 @@ function myTasks(){const st=new Date(ymd(now)+'T00:00').getTime(),en=st+day,uid=
 function render(){hdr();const v=cur();$('#nav').innerHTML=navHtml(v);$('#nav2').innerHTML=navHtml(v);
  $('#view').innerHTML=({tasks:vTasks,board:vBoard,dialogs:vDialogs,clients:vClients,sched:vSched,report:vReport,settings:vSettings,me:vMe})[v]();
  if(S.open)openDeal(S.open,true);scrollFeed();save()}
-
-function vTasks(){const g=myTasks(),n=g.over.length+g.today.length;
- const box=(cls,h,list)=>`<section class="grp ${cls}"><h2>${h}<span>${list.length}</span></h2>${list.map(t=>{const d=dealOf(t.deal);
-  return`<label class="task"><input type="checkbox" data-done="${t.id}" aria-label="Выполнено"><div><div class="t">${esc(t.text)}</div><div class="m">${fmt(t.due)} · <a data-open="${d.id}">${esc(title(d))}</a>${S.role!=='m'?' · '+esc(USERS[t.resp].n):''}</div></div></label>`}).join('')||'<div class="empty">Пусто</div>'}</section>`;
- return`<h1>${S.role==='m'?'Ваш день':'Задачи отдела'}</h1><p class="sub">${n?`На сегодня ${n} ${n===1?'дело':n<5?'дела':'дел'}, из них просрочено ${g.over.length}.`:'На сегодня всё сделано.'}</p>
- <div class="groups">${box('over','Просрочено',g.over)}${box('','Сегодня',g.today)}${box('','Позже',g.later)}</div>`}
 
 function vBoard(){if(!canPipe(S.pipe))S.pipe=Object.keys(PIPES).find(canPipe);const st=PIPES[S.pipe];let ds=vis().filter(d=>d.pipe===S.pipe);if(S.mine)ds=ds.filter(d=>d.resp===me());if(S.src&&S.pipe!=='Букинг')ds=ds.filter(d=>srcGroup(d.src)===S.src);
  const f=key(S.bq||'');if(f)ds=ds.filter(d=>key(d.parent+' '+d.child+' '+d.phone).includes(f)||digits(d.phone).includes(digits(f)||'#'));
@@ -803,7 +878,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-open],[da
  if(el.dataset.mode){S.mode=el.dataset.mode;render()}
  if(el.dataset.cmode){S.cmode=el.dataset.cmode;S.mtab='chat';refresh();save();const f=document.querySelector('#msgtxt,#notetxt,#tasktxt');f&&f.focus()}
  if(el.dataset.mtab){S.mtab=el.dataset.mtab;refresh();save()}
- if(el.dataset.donebtn){const k=S.tasks.find(x=>x.id===+el.dataset.donebtn);k.done=Date.now();toast('Задача выполнена',()=>{k.done=null;refresh()});render()}
+ if(el.dataset.donebtn)doneModal(+el.dataset.donebtn);
  if(el.dataset.chat){S.chat=+el.dataset.chat;S.cmode='msg';S.mtab='chat';render()}
  if(el.dataset.tpl){$('#msgtxt').value=TPL[+el.dataset.tpl][1];$('#msgtxt').focus()}
  if('mclose' in el.dataset)mclose();
@@ -824,7 +899,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-open],[da
  if(el.id==='pddel')modal('<h3>Удалить данные клиента?</h3><p>Имя, телефоны, данные ребёнка и переписка будут стёрты. В журнале останется только запись «данные удалены по запросу», без имён. Отменить нельзя.</p><div class="row" style="justify-content:flex-end"><button class="btn" data-mclose>Отмена</button><button class="btn p" data-mclose>Удалить (в прототипе не удаляет)</button></div>');
 });
 document.addEventListener('change',e=>{const t=e.target;
- if(t.dataset.done){const k=S.tasks.find(x=>x.id===+t.dataset.done);k.done=Date.now();toast('Задача выполнена',()=>{k.done=null;render()});render()}
+ if(t.dataset.done){t.checked=false;doneModal(+t.dataset.done)}
  if(t.id==='role'){S.role=t.value;S.mine=false;S.open=null;S.chat=null;S.dl='new';closeDeal();render()}
  if(t.id==='mine'){S.mine=t.checked;render()}
  if(t.id==='dstage'){move(dealOf(cid()),t.value)}
