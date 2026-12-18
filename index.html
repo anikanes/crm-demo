@@ -263,6 +263,21 @@ nav.top{overflow-x:auto;scrollbar-width:none}nav.top a{padding:8px 10px}
 .tpl button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .mbox .tpl{flex-wrap:wrap;overflow:visible;padding-bottom:0}.mbox .tpl button{flex:none}.mbox{max-height:92vh;overflow:auto}
 @media(max-width:760px){.task2{flex-wrap:wrap}.ta{width:100%;justify-content:flex-start;padding-left:54px}}
+/* окно переписки: поле ввода всегда видно */
+main:has(.dlg){display:flex;flex-direction:column;overflow:hidden;padding-bottom:14px}
+main:has(.dlg){padding-top:12px}main:has(.dlg) .sub{display:none}main:has(.dlg) h1{display:none}
+@media(max-height:760px),(max-width:760px){.cmh{display:none}.dlg .stagebar{display:none}.app:has(.dlg) .proto{display:none}.cmt button{padding:5px 8px;font-size:14px}}main:has(.dlg) .tabs{margin-bottom:8px}
+.cmt{flex-wrap:nowrap;overflow-x:auto}.cmt button{white-space:nowrap}.cmt button,.cm .tpl button{flex:none}
+.toast{bottom:auto;top:14px}
+@media(max-height:760px){.dlg .wsh{padding:8px 14px;gap:6px}.dlg .wsh h2{font-size:18px}.dlg .ctl .fld label{display:none}.dlg .nexttask{margin-top:6px;padding:5px 10px}}
+main:has(.dlg) .dlg{flex:1;height:auto;min-height:0}
+.feed{min-height:90px}
+.cm{padding:8px 14px 10px;box-shadow:0 -4px 12px rgba(0,0,0,.04)}
+.cmt button.on{background:var(--ink);color:var(--bg)}
+.cmh{font-size:12px;color:var(--mute);margin:0 0 6px}
+.cm form textarea{resize:vertical;min-height:48px;max-height:160px}
+.cm .tpl{padding:6px 0 0}
+@media(max-width:760px){main:has(.dlg){padding-bottom:70px}.dlg .ws{height:100%}}
 /* modal & toast */
 .modal{position:fixed;inset:0;display:none;place-items:center;z-index:20;background:rgba(0,0,0,.4);padding:16px}
 .modal.on{display:grid}
@@ -769,6 +784,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-tdone],[d
  save()});
 document.addEventListener('change',e=>{if(e.target.name==='tnext'){if($('#tres'))tdm.res=$('#tres').value;if($('#tnt'))tdm.nt=$('#tnt').value;tdm.next=e.target.value;doneModal(tdm.id)}});
 
+document.addEventListener('keydown',e=>{if((e.target.id==='msgtxt'||e.target.id==='notetxt')&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();e.target.form.requestSubmit()}});
 const hot=window.claude?.hot;
 const cid=()=>S.open||(cur()==='dialogs'?S.chat:null);
 const save=()=>hot?.snapshot?.(()=>({S,seq}));
@@ -816,16 +832,17 @@ function ws(id,inDrawer){const d=dealOf(id);if(!d)return'';
  const tasks=S.tasks.filter(t=>t.deal===id).sort((a,b)=>(!!a.done-!!b.done)||a.due-b.due);
  const next=tasks.find(t=>!t.done),over=next&&next.due<new Date(ymd(now)+'T00:00').getTime();
  const feed=[...d.hist.map(h=>({t:h.t,ty:'ev',x:h.k+': '+h.x})),
-  ...S.notes.filter(n=>n.deal===id).map(n=>({t:n.t,ty:'nt',k:'Примечание · '+USERS[n.u].n,x:n.x})),
+  ...S.notes.filter(n=>n.deal===id).map(n=>({t:n.t,ty:'nt',k:'Комментарий · '+USERS[n.u].n,x:n.x})),
   ...tasks.filter(t=>t.done).map(t=>({t:t.done,ty:'ev',x:'Задача выполнена: '+t.text})),
   ...(chat?.msgs||[]).map(m=>({t:m.t,ty:m.me?'me':'cl',x:m.x,ch:m.ch||d.ch}))].sort((a,b)=>a.t-b.t);
  const chans=[...new Set((chat?.msgs||[]).map(m=>m.ch||d.ch))];
  const F=(l,v)=>`<div class="fld"><label>${l}</label><div>${esc(v)||'—'}</div></div>`;
  const cm=S.cmode||'msg';
- const comp={msg:`<div class="tpl">${TPL.map((t,i)=>`<button type="button" data-tpl="${i}">${t[0]}</button>`).join('')}</div>
-   <form id="comp"><input type="text" id="msgtxt" placeholder="Написать клиенту в ${d.ch}" autocomplete="off"><button class="btn p">Отправить</button></form>`,
-  note:`<form id="noteform"><textarea id="notetxt" placeholder="Примечание для коллег: клиент его не увидит"></textarea><button class="btn p">Сохранить</button></form>`,
-  task:`<form id="taskform"><input type="text" id="tasktxt" placeholder="Что сделать" autocomplete="off"><input type="date" id="taskdate" value="${ymd(now)}" style="flex:0 1 170px"><button class="btn p">Поставить задачу</button></form>`}[cm];
+ const comp={msg:`<div class="cmh">Сообщение уйдёт клиенту в ${d.ch}. Нажмите на готовую фразу ниже, чтобы вставить её в поле.</div>
+   <form id="comp"><textarea id="msgtxt" rows="2" placeholder="Напишите ответ клиенту…"></textarea><button class="btn p">Отправить</button></form>
+   <div class="tpl">${TPL.map((t,i)=>`<button type="button" data-tpl="${i}">${t[0]}</button>`).join('')}</div>`,
+  note:`<div class="cmh">Комментарий видят только сотрудники, клиент его не получит. Он появится в ленте жёлтой заметкой.</div><form id="noteform"><textarea id="notetxt" rows="2" placeholder="Например: мама просила звонить после 18:00"></textarea><button class="btn p">Сохранить</button></form>`,
+  task:`<div class="cmh">Задача — напоминание вам или коллеге, что сделать с этим клиентом и когда.</div><form id="taskform"><input type="text" id="tasktxt" placeholder="Что сделать" autocomplete="off"><input type="date" id="taskdate" value="${ymd(now)}" style="flex:0 1 170px"><button class="btn p">Поставить задачу</button></form>`}[cm];
  return`<div class="ws" data-m="${S.mtab||'chat'}"><div class="wsh"><div class="top">${inDrawer?'':'<button class="btn s" id="back" aria-label="К списку">←</button>'}
   <div><h2>${esc(title(d))}</h2><div class="row" style="gap:6px;color:var(--mute);font-size:14px;margin-top:2px">${esc(d.parent)} · ${esc(d.phone)} ${(chans.length?chans:[d.ch]).map(c=>`<span class="chip ch">${c}</span>`).join('')}${d.repeat?`<span class="chip">клиент с ${fmt(d.created).split(' ').slice(0,2).join(' ')}, обращений: ${d.repeat}</span>`:''}
   ${chat?`<span class="chip">${chat.who?'чат ведёт '+esc(USERS[chat.who].n):'чат никто не ведёт'}</span>${chat.who!==me()?'<button class="btn s" id="take">Взять чат себе</button>':''}`:''}</div></div>
@@ -841,7 +858,7 @@ function ws(id,inDrawer){const d=dealOf(id);if(!d)return'';
   <div class="feed">${feed.map(e=>e.ty==='ev'?`<div class="ev">${fmt(e.t)} · ${esc(e.x)}</div>`
    :e.ty==='nt'?`<div class="nt"><b>${esc(e.k)} · ${fmt(e.t)}</b>${esc(e.x)}</div>`
    :`<div class="msg ${e.ty==='me'?'me':''}">${esc(e.x)}<small>${fmt(e.t)}${e.ch?' · '+e.ch:''}</small></div>`).join('')}</div>
-  <div class="cm"><div class="cmt">${[['msg','Сообщение клиенту'],['note','Примечание'],['task','Задача']].map(([k,n])=>`<button type="button" data-cmode="${k}" class="${cm===k?'on':''}">${n}</button>`).join('')}</div>${comp}</div>
+  <div class="cm"><div class="cmt">${[['msg','✉ Написать клиенту'],['note','📝 Комментарий'],['task','⏰ Задача']].map(([k,n])=>`<button type="button" data-cmode="${k}" class="${cm===k?'on':''}">${n}</button>`).join('')}</div>${comp}</div>
  </div>
  <div class="side">
   ${d.pipe==='Букинг'?`<div class="box"><h3>Заказчик</h3><div class="grid2">${F('Контакт',d.contact)}${F('Задача',d.job)}${F('Модели в подаче',d.models)}${F('Гонорар',d.sum?d.sum.toLocaleString('ru-RU')+' ₽':'по договору')}</div><p class="note" style="margin:8px 0 0">Модель утверждает только бренд. Сделку видят букеры и руководство.</p></div>`:`<div class="box"><h3>Клиент</h3><div class="grid2">${F('Для кого',d.aud)}${F('Город',d.city)}${d.child?F('Ребёнок',d.child):''}${F('Возраст',yrs(d.age))}${F('Рост',d.h?d.h+' см':'')}${F('Опыт','нет')}${F('Telegram',d.tg)}${F('Instagram',d.ig)}</div></div>`}
@@ -908,7 +925,7 @@ document.addEventListener('change',e=>{const t=e.target;
 document.addEventListener('input',e=>{if(e.target.id==='cq'){S.q=e.target.value;const p=e.target.selectionStart;render();const i=$('#cq');i.focus();i.setSelectionRange(p,p)}
  if(e.target.id==='bq'){S.bq=e.target.value;const p=e.target.selectionStart;render();const i=$('#bq');i.focus();i.setSelectionRange(p,p)}});
 document.addEventListener('submit',e=>{e.preventDefault();const d=cid()&&dealOf(cid());
- if(e.target.id==='noteform'){const x=$('#notetxt').value.trim();if(!x)return;S.notes.push({id:++seq,deal:d.id,u:me(),t:Date.now(),x});refresh();save();toast('Примечание добавлено')}
+ if(e.target.id==='noteform'){const x=$('#notetxt').value.trim();if(!x)return;S.notes.push({id:++seq,deal:d.id,u:me(),t:Date.now(),x});refresh();save();toast('Комментарий сохранён')}
  if(e.target.id==='taskform'){const x=$('#tasktxt').value.trim();if(!x)return toast('Напишите, что сделать');const dt=new Date($('#taskdate').value+'T12:00').getTime()||Date.now();
   S.tasks.push({id:++seq,deal:d.id,text:x,due:dt,resp:d.resp||me(),done:null});render();toast('Задача поставлена')}
  if(e.target.id==='comp'){const x=$('#msgtxt').value.trim();if(!x)return;const c=S.chats[ck(d)]||(S.chats[ck(d)]={who:null,unread:0,msgs:[]});c.msgs.push({me:1,x,t:Date.now()});if(!c.who)c.who=me();refresh();$('#msgtxt')?.focus();toast('В прототипе сообщение никуда не ушло')}
