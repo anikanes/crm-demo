@@ -16,7 +16,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-u
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--brt);outline-offset:2px}
-.app{display:grid;grid-template-rows:auto auto 1fr;height:100%}
+.app{display:grid;grid-template-rows:auto auto auto 1fr;height:100%}
 header{background:var(--br);color:#fff;display:flex;align-items:center;gap:16px;padding:10px max(16px,2vw)}
 .logo{font-family:Montserrat,sans-serif;font-size:22px;letter-spacing:.01em;white-space:nowrap}
 .logo b{font-weight:800}.logo i{font-style:normal;font-weight:300}
@@ -207,6 +207,44 @@ nav.top{overflow-x:auto;scrollbar-width:none}nav.top a{padding:8px 10px}
 .srow{display:flex;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
 .srow input{flex:1 1 220px;width:auto}
 .sbody select.f{min-width:150px}
+/* поиск, кабинет, календарь, интеграции */
+.gbar{display:flex;gap:10px;align-items:center;padding:8px max(16px,2vw);border-bottom:1px solid var(--line);background:var(--bg)}
+.gs{position:relative;flex:1;max-width:620px}
+.gs input{width:100%}
+.gres{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.14);z-index:15;display:none;max-height:60vh;overflow:auto}
+.gres.on{display:block}
+.gres .gi{display:block;padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer;color:inherit;text-decoration:none}
+.gres .gi:last-child{border-bottom:0}
+.gres .gi:hover{background:var(--panel)}
+.gres .gi .m{font-size:13px;color:var(--mute)}
+.gres .gi.no{cursor:default;opacity:.75}
+.meav{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:20px;padding:4px 12px 4px 4px;white-space:nowrap;font-size:14px;font-weight:500}
+.meav .av{width:30px;height:30px;font-size:12px}
+.tabs .n{display:inline-block;min-width:18px;padding:0 6px;margin-left:6px;border-radius:10px;background:var(--br);color:#fff;font-size:12px;font-weight:600}
+.cal{display:grid;grid-auto-rows:32px;border:1px solid var(--line);border-radius:12px;overflow:auto;background:var(--card)}
+.cal .ch{position:sticky;top:0;background:var(--panel);font-weight:600;font-size:13px;padding:6px 8px;z-index:2;border-left:1px solid var(--line)}
+.cal .tm{font-size:12px;color:var(--mute);padding:2px 6px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.cal .cell{border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.cal .cell.free{cursor:pointer}
+.cal .cell.free:hover{background:var(--brs)}
+.cal .blk{margin:2px 4px;background:var(--brs);border-left:3px solid var(--br);border-radius:6px;padding:3px 7px;font-size:12px;overflow:hidden;z-index:1;line-height:1.35}
+.cal .blk a{display:block;color:var(--ink);font-weight:600;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .blk.on{border-left-color:#3a6fb0;background:light-dark(#e6eef8,#18243a)}
+.icards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.icard{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card);display:flex;flex-direction:column;gap:6px}
+.icard h4{margin:0;font:700 16px Montserrat,sans-serif}
+.icard ul{margin:0;padding-left:18px;font-size:14px}
+.icard .safe{font-size:13px;background:light-dark(#e3f3e8,#1d3326);color:var(--ok);border-radius:8px;padding:6px 9px}
+.icard .risk{font-size:13px;background:var(--brs);color:var(--brt);border-radius:8px;padding:6px 9px}
+.icard .btn{align-self:flex-start;margin-top:auto}
+.prog{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 0 4px}
+.prog i{display:block;height:100%;background:var(--br);width:var(--w)}
+.prefs label.row{gap:8px;margin:6px 0}
+.mehead{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.mehead .av{width:56px;height:56px;font-size:20px}
+.cpage{max-width:360px;margin:0 auto;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.cpage .ct{background:var(--br);color:#fff;padding:14px;font-family:Montserrat,sans-serif}
+.cpage .cb{padding:14px;display:grid;gap:10px}
 /* modal & toast */
 .modal{position:fixed;inset:0;display:none;place-items:center;z-index:20;background:rgba(0,0,0,.4);padding:16px}
 .modal.on{display:grid}
@@ -226,9 +264,11 @@ nav.top{overflow-x:auto;scrollbar-width:none}nav.top a{padding:8px 10px}
   <select id="role" aria-label="Смотреть как">
    <option value="m">Менеджер Ксения</option>
    <option value="h">Руководитель отдела</option>
+   <option value="b">Букер Диана</option>
    <option value="o">Владелец</option>
   </select></div>
 </header>
+<div class="gbar"><div class="gs"><input type="search" id="gq" placeholder="Поиск клиента: имя, телефон, @telegram, @instagram" aria-label="Поиск клиента" autocomplete="off"><div id="gres" class="gres"></div></div><a href="#me" class="meav" title="Мой кабинет"><span class="av" id="meav">Кс</span><span>Мой кабинет</span></a></div>
 <div class="proto">Прототип для обсуждения: все люди и телефоны выдуманы, сообщения никуда не уходят, изменения пропадут после перезагрузки.</div>
 <main id="view"></main>
 </div>
@@ -387,12 +427,8 @@ function newLead(){const f=FAKE[fk++%FAKE.length],id=nid(),pool=mgrs().filter(u=
  S.tasks.push({id:++seq,deal:id,text:'Ответить на новую заявку',due:Date.now()+15*60e3,resp:resp||me(),done:null});
  toast('Новая заявка из '+f[3]+(resp?' → '+USERS[resp].n+' (по очереди)':' → ждёт распределения'));render()}
 function distAll(){const pool=mgrs().filter(u=>USERS[u].dist!==false);if(!pool.length)return toast('Нет менеджеров в очереди');let n=0;
- S.deals.filter(d=>d.resp==null&&kindOf(d.stage)==='open').forEach(d=>{d.resp=pool[CFG.rr++%pool.length];d.hist.push({t:Date.now(),k:'Ответственный · '+USERS[me()].n,x:USERS[d.resp].n+' (распределение по очереди)'});if(S.chats[ck(d)]&&!S.chats[ck(d)].who)S.chats[ck(d)].who=d.resp;n++});
+ S.deals.filter(d=>d.resp==null&&d.pipe!=='Букинг'&&kindOf(d.stage)==='open').forEach(d=>{d.resp=pool[CFG.rr++%pool.length];d.hist.push({t:Date.now(),k:'Ответственный · '+USERS[me()].n,x:USERS[d.resp].n+' (распределение по очереди)'});if(S.chats[ck(d)]&&!S.chats[ck(d)].who)S.chats[ck(d)].who=d.resp;n++});
  toast(n?'Распределено сделок: '+n:'Нераспределённых нет');render()}
-
-function vSched(){return`<h1>Расписание</h1><p class="sub">Кастинги в офисе и онлайн-встречи на неделю, вместо Кроноса. Записать клиента можно из его карточки кнопкой «Записать на кастинг».</p>
- <div class="week">${[0,1,2,3,4,5,6].map(k=>`<div class="wday"><h3>${dayLbl(k)}</h3>${CFG.slots.map(s=>{const ms=taken(slotT(k,s));
-  return`<div class="wslot"><div class="row" style="justify-content:space-between;gap:6px"><b>${s}</b><span class="m">${ms.length} из ${CFG.cap}</span></div>${ms.map(m=>{const d=dealOf(m.deal);return sees(d)?`<a data-open="${d.id}">${esc(title(d))}</a>`:'<span class="m">занято</span>'}).join('')}</div>`}).join('')}</div>`).join('')}</div>`}
 
 function vReport(){const st0=new Date(ymd(now)+'T00:00').getTime(),lastCl=c=>c.msgs.length&&!c.msgs.at(-1).me;
  const won=S.deals.filter(d=>WON.includes(d.stage)),wonSum=won.reduce((a,d)=>a+d.sum,0);
@@ -411,7 +447,7 @@ function vReport(){const st0=new Date(ymd(now)+'T00:00').getTime(),lastCl=c=>c.m
 const STABS=[['staff','Сотрудники'],['pipes','Воронки и этапы'],['tpl','Шаблоны ответов'],['reasons','Причины отказа'],['dist','Распределение заявок'],['sched','Расписание'],['chan','Мессенджеры'],['log','Журнал действий']];
 function vSettings(){const t=S.stab||'staff';let b='';const cb='style="width:20px;height:20px;accent-color:var(--br)"';
  if(t==='staff')b=`<div class="scroll"><table><thead><tr><th>Сотрудник</th><th>Роль</th><th>Доступ</th><th>Получает заявки</th></tr></thead><tbody><tr><td>Анна</td><td>Владелец</td><td>да</td><td>—</td></tr>
-  ${Object.keys(USERS).map(Number).map(u=>`<tr><td>${esc(USERS[u].n)}</td><td><select class="f" data-urole="${u}"><option value="m" ${USERS[u].r==='m'?'selected':''}>Менеджер</option><option value="h" ${USERS[u].r==='h'?'selected':''}>Руководитель</option></select></td><td><input type="checkbox" data-uact="${u}" ${USERS[u].active!==false?'checked':''} ${cb} aria-label="Доступ"></td><td>${USERS[u].r==='m'?`<input type="checkbox" data-udist="${u}" ${USERS[u].dist!==false?'checked':''} ${cb} aria-label="Получает заявки">`:'—'}</td></tr>`).join('')}</tbody></table></div>
+  ${Object.keys(USERS).map(Number).map(u=>`<tr><td>${esc(USERS[u].n)}</td><td><select class="f" data-urole="${u}"><option value="m" ${USERS[u].r==='m'?'selected':''}>Менеджер</option><option value="h" ${USERS[u].r==='h'?'selected':''}>Руководитель</option><option value="b" ${USERS[u].r==='b'?'selected':''}>Букер</option></select></td><td><input type="checkbox" data-uact="${u}" ${USERS[u].active!==false?'checked':''} ${cb} aria-label="Доступ"></td><td>${USERS[u].r==='m'?`<input type="checkbox" data-udist="${u}" ${USERS[u].dist!==false?'checked':''} ${cb} aria-label="Получает заявки">`:'—'}</td></tr>`).join('')}</tbody></table></div>
   <div class="row" style="margin-top:12px"><input type="text" id="newstaff" placeholder="Имя нового сотрудника" style="max-width:280px"><button class="btn p" id="addstaff">Добавить</button></div>
   <p class="note" style="margin-top:10px">Вход по паролю и коду из приложения на телефоне. Если снять «Доступ», сотрудник сразу не сможет войти, а его сделки останутся в базе.</p>`;
  if(t==='pipes'){const p=S.spipe||'Продажи';b=`<div class="tabs">${Object.keys(PIPES).map(x=>`<button data-spipe="${x}" class="${x===p?'on':''}">${x}</button>`).join('')}</div>
@@ -431,6 +467,7 @@ function vSettings(){const t=S.stab||'staff';let b='';const cb='style="width:20p
   [['Ксения',at(0,9,2)],['Полина',at(0,9,15)],['Дарья',at(0,9,40)],['Руководитель',at(0,10,5)]].forEach(([w,t])=>ev.push({t,w,x:'Вход в систему',c:'—'}));
   ev.push({t:at(-1,19,30),w:'Дарья',x:'Попытка открыть чужую сделку: отказано',c:'—'});ev.sort((a,b)=>b.t-a.t);
   b=`<p class="note">Журнал нельзя изменить или удалить, даже владельцу: этого требует закон о персональных данных.</p><div class="scroll"><table><thead><tr><th>Когда</th><th>Кто</th><th>Что</th><th>Клиент</th></tr></thead><tbody>${ev.slice(0,60).map(e=>`<tr><td style="white-space:nowrap">${fmt(e.t)}</td><td>${esc(e.w)}</td><td>${esc(e.x)}</td><td>${esc(e.c)}</td></tr>`).join('')}</tbody></table></div>`}
+ if(SX[t])b=SX[t](cb);if(t==='pipes')b=pipeVisHtml(S.spipe||'Продажи')+b;
  return`<h1>Настройки</h1><p class="sub">Видят только руководитель и владелец. В прототипе изменения пропадут после перезагрузки.</p><div class="sett"><nav class="stabs">${STABS.map(([k,n])=>`<button data-stab="${k}" class="${t===k?'on':''}">${n}</button>`).join('')}</nav><div class="sbody">${b}</div></div>`}
 
 document.addEventListener('click',e=>{const el=e.target.closest('#book,#newsale,#nsok,#lead,#distall,#addstaff,#addstage,#addtpl,#addrsn,#bkok,[data-stab],[data-spipe],[data-bkday],[data-bkslot],[data-delstage],[data-delrsn]');if(!el)return;
@@ -467,11 +504,195 @@ document.addEventListener('change',e=>{const t=e.target,ds=t.dataset;
 });
 
 
+/* ===== букинг, база контактов, поиск, календарь, кабинет, интеграции (прототип) ===== */
+USERS[5]={n:'Диана',r:'b'};USERS[6]={n:'Алина',r:'b'};
+PIPES['Букинг']=['Запрос от бренда','Подбор и подача моделей','Бренд выбирает','Модель утверждена брендом','Съёмка проведена','Гонорар получен','Бренд не утвердил'];
+WON.push('Гонорар получен');LOST.push('Бренд не утвердил');
+const PVIS={'Продажи':'менеджеры продаж','Прогрев':'менеджеры продаж','Соц сети':'менеджеры продаж','ON-Line':'онлайн-менеджер','Рассрочка':'менеджеры продаж','Букинг':'только букеры'};
+const canPipe=p=>S.role==='b'?p==='Букинг':S.role==='m'?p!=='Букинг':true;
+const bookers=()=>Object.keys(USERS).map(Number).filter(u=>USERS[u].r==='b'&&USERS[u].active!==false);
+[['Бренд детской одежды «Лисичка»','Марина, продюсер съёмок','Подбор и подача моделей','Алёна, Варя, Соня',45000,5,'TG','Каталог «Осень», съёмка 15-го',1],
+ ['Фотостудия «Северный свет»','Илья, фотограф','Бренд выбирает','Кира, Полина',30000,5,'Почта','Лукбук школьной формы',3],
+ ['Принимающее агентство в Шанхае','Лин, букер','Модель утверждена брендом','Дмитрий О.',0,6,'Почта','Контракт на 2 месяца, Азия',8],
+ ['Обувной бренд «Шаг»','Ольга, маркетолог','Запрос от бренда','—',0,null,'TG','Реклама детской обуви, 2 модели',0],
+ ['Съёмка для маркетплейса «Каталог+»','Сергей, продюсер','Гонорар получен','Ева, Лиза',52000,5,'TG','Карточки товаров, 40 образов',21]]
+ .forEach((r,i)=>{const id=S.deals.length+1;S.deals.push({id,parent:r[0],contact:r[1],child:'',age:0,h:0,city:'Москва',ch:r[6],src:'Запрос заказчика',qual:'—',resp:r[5],pipe:'Букинг',stage:r[2],sum:r[4],created:at(-r[8],11,0),
+  phone:'+7 555 3'+String(i).padStart(2,'0')+'-4'+i+'-5'+i,aud:'заказчик',reason:'',utm:'—',pd:'юрлицо',ad:{},models:r[3],job:r[7],hist:[{t:at(-r[8],11,0),k:'Сделка',x:'Запрос заказчика: '+r[7]}]})});
+C(21,[[0,'Добрый день! Нужны 3 девочки 6–8 лет на каталог, съёмка 15-го',-1,15,0],[1,'Здравствуйте, Марина! Подготовлю подборку сегодня до вечера.',-1,15,20],[0,'Ждём, спасибо. Важно, чтобы были с опытом',0,9,5]]);
+C(22,[[1,'Илья, добрый день! Отправила вам Киру и Полину, портфолио во вложении.',-2,13,0],[0,'Спасибо, клиент смотрит, ответ завтра',-1,17,30]]);
+S.chats[21].unread=1;
+T(21,'Отправить подборку бренду «Лисичка»',0,16,5);T(22,'Узнать решение студии по моделям',1,12,5);T(23,'Подготовить документы модели для Азии',0,14,6);
+/* пример перенесённых из amoCRM сделок: та же семья, вся история */
+[[12,'Екатерина Зайцева','Полина',6,'7. Продажа',28000,410,'2841177',1,''],[1,'Елена Смирнова','Алёна',6,'Закрыто и не реализовано',0,300,'3019554',2,'Далеко ехать']].forEach(r=>{const b=S.deals.find(x=>x.id===r[0]),id=S.deals.length+1;
+ S.deals.push({id,cid:r[0],parent:r[1],child:r[2],age:r[3],h:0,city:'Москва',ch:'WA',src:'Сайт: форма кастинга',qual:'—',resp:r[8],pipe:'Продажи',stage:r[4],sum:r[5],created:at(-r[6],12,0),phone:b.phone,aud:'ребёнок',reason:r[9],utm:'—',pd:'дано родителем',ad:{WA:'не подтверждено'},amo:r[7],
+  hist:[{t:at(-r[6],12,0),k:'Сделка',x:'Заявка: Сайт: форма кастинга'},{t:at(-r[6]+5,12,0),k:'Этап · '+USERS[r[8]].n,x:'«1. Квалификация» → «2. Кастинг»'},
+   {t:at(-r[6]+12,12,0),k:'Этап · '+USERS[r[8]].n,x:r[9]?'«2. Кастинг» → «Закрыто и не реализовано», причина: '+r[9]:'«4. Кастинг проведён» → «7. Продажа», программа: Интенсив'},
+   {t:at(-1,3,0),k:'Перенос',x:'Перенесено из amoCRM: сделка № '+r[7]+', все этапы с датами, примечания и задачи. Переписка подтянута из Wahelp'}]})});
+C(12,[[0,'Здравствуйте! Подскажите, во сколько занятие у Полины в субботу?',0,8,40]]);
+C(20,[[1,'Вера, напоминаю: второй платёж по рассрочке до пятницы.',-2,11,0],[0,'Оплатила, проверьте, пожалуйста',0,10,2]]);
+C(7,[[1,'Светлана, предоплата получена, спасибо! Договор пришлю сегодня.',-1,16,0],[0,'Спасибо!',-1,16,12]]);
+S.chats[12].unread=1;S.chats[20].unread=1;S.chats[7].unread=0;
+/* мессенджеры клиентов для поиска */
+Object.entries({1:['@elena_smirnova','@alena.smirnova.kid'],2:['@olga_kuz',''],3:['','@varya_popova_kid'],6:['@nata_sokol',''],10:['@d_orlov','@dmitry.orlov.model'],12:['','@polina.zaitseva'],16:['@galina_eg',''],18:['','@marina.komarova'],19:['@a_shirokov','']}).forEach(([id,[tg,ig]])=>{const d=S.deals.find(x=>x.id===+id);d.tg=tg;d.ig=ig;S.deals.filter(x=>x.cid===+id).forEach(x=>{x.tg=tg;x.ig=ig})});
+S.meet.push({deal:19,t:slotT(1,'19:00')});
+S.pref={status:'on',start:'tasks',theme:'auto',hours:'10:00–19:00',sign:'Ксения, менеджер mone ma',notif:{new:true,msg:true,due:true,tg:true,sound:false},plan:{1:300000,2:300000,3:250000},myTpl:[['Спасибо','Спасибо! Если появятся вопросы, пишите в любое время.']]};
+S.fields=[['Рост, см','число','сделка',''],['Размер одежды','список','сделка',''],['Опыт съёмок','да / нет','сделка',''],['Программа','список: Интенсив, Weekend, Школа, Портфолио','сделка','обязательно на этапе «6. Предоплата получена»'],['Дата рождения ребёнка','дата','контакт',''],['Telegram','текст','контакт',''],['Instagram','текст','контакт','']];
+S.rules=[{on:true,w:'Продажи → 2. Кастинг',a:'Поставить задачу «Напомнить о кастинге» накануне в 18:00'},{on:true,w:'Продажи → 4. Кастинг проведён',a:'Поставить задачу «Отправить оффер» на сегодня'},
+ {on:true,w:'Клиент ждёт ответа больше 30 минут',a:'Уведомить руководителя'},{on:true,w:'Сделка стоит на одном этапе дольше 3 дней',a:'Подсветить красным и поставить задачу ответственному'},
+ {on:false,w:'Продажи → Закрыто и не реализовано',a:'Через 30 дней перенести в «Прогрев: Вторая жизнь»'},{on:true,w:'Написал номер, который уже есть в базе',a:'Вернуть прежнюю сделку прежнему менеджеру'}];
+const applyTheme=()=>{const t=S.pref?.theme;if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme};
+const wonish=x=>WON.includes(x.stage)||x.stage==='6. Предоплата получена'||x.pipe==='Рассрочка';
+const isClient=d=>!!d&&S.deals.some(x=>ck(x)===ck(d)&&wonish(x));
+const srcGroup=s=>s.startsWith('Сайт')?'Сайт':s.startsWith('Яндекс')?'Яндекс Директ':s.startsWith('Таргет ВК')?'Реклама ВК':s.startsWith('Instagram')?'Instagram':s.startsWith('Сарафан')?'Сарафан':'Другое';
+const srcSel=()=>S.pipe==='Букинг'?'':`<select class="f" id="srcf" aria-label="Источник" style="max-width:200px"><option value="">Все источники</option>${['Сайт','Яндекс Директ','Реклама ВК','Instagram','Сарафан','Другое'].map(x=>`<option ${S.src===x?'selected':''}>${x}</option>`).join('')}</select>`;
+function findDeals(q){const s=String(q||'').trim();if(!s)return[];const k=key(s.replace(/^@/,'')),dg=digits(s),cand=[dg];if(/^[78]/.test(dg)&&dg.length>=4)cand.push(dg.slice(1));if(!k)return[];
+ return S.deals.filter(d=>canPipe(d.pipe)).map(d=>{const ph=digits(d.phone);let by='';
+  if(dg.length>=3&&cand.some(c=>ph.includes(c)))by='телефону';else if(d.tg&&key(d.tg).includes(k))by='Telegram';else if(d.ig&&key(d.ig).includes(k))by='Instagram';else if(key(d.parent+' '+(d.child||'')+' '+(d.contact||'')).includes(k))by='имени';
+  return by?{d,by}:null}).filter(Boolean)}
+function people(){const g={};S.deals.filter(d=>canPipe(d.pipe)).forEach(d=>{(g[ck(d)]=g[ck(d)]||[]).push(d)});
+ return Object.entries(g).map(([k,ds])=>{ds.sort((a,b)=>b.created-a.created);const st=ds.some(wonish)?'клиент':ds.some(d=>kindOf(d.stage)==='open'&&d.pipe!=='Прогрев')?'в работе':ds.some(d=>d.pipe==='Прогрев')?'прогрев':'отказ';
+  return{k:+k,ds,main:ds.find(sees)||ds[0],st,kids:[...new Set(ds.map(d=>d.child).filter(Boolean))]}})}
+function gresHtml(){const r=findDeals(S.gq),seen=new Set(),out=[];r.forEach(x=>{if(!seen.has(ck(x.d))){seen.add(ck(x.d));out.push(x)}});
+ if(!String(S.gq||'').trim())return'';if(!out.length)return'<div class="gi no">Никого не нашли</div>';
+ return out.slice(0,8).map(({d,by})=>{const ok=sees(d),inner=`<b>${esc(d.parent)}</b>${d.child?' → '+esc(d.child):''}<div class="m">${esc(d.phone)}${d.tg?' · TG '+esc(d.tg):''}${d.ig?' · Inst '+esc(d.ig):''} · ${esc(d.pipe)}: ${esc(d.stage)} · найдено по ${by}</div>`;
+  return ok?`<a class="gi" data-open="${d.id}" data-gclose>${inner}</a>`:`<div class="gi no">${inner}<div class="m">Клиента ведёт ${esc(USERS[d.resp]?.n||'другой менеджер')}: открыть может он или руководитель</div></div>`}).join('')+`<a class="gi" data-gall><span class="m">Показать все результаты в базе контактов →</span></a>`}
+
+function vClients(){const all=people(),f=S.cf||'все',q=String(S.q||'').trim(),hit=q?new Set(findDeals(q).map(x=>ck(x.d))):null;
+ const rows=all.filter(p=>(f==='все'||p.st===f)&&(!hit||hit.has(p.k))).sort((a,b)=>b.ds[0].created-a.ds[0].created);
+ const cnt=s=>all.filter(p=>s==='все'||p.st===s).length,B=S.role==='b';
+ const stc={клиент:'ok','в работе':'ch',прогрев:'',отказ:''};
+ return`<h1>${B?'Заказчики':'База контактов'}</h1><p class="sub">${B?'Бренды, студии и принимающие агентства. Их видят только букеры и руководство.':'Один человек — одна строка: все его сделки, дети и мессенджеры вместе. Ищите по имени, телефону в любом формате, @telegram или @instagram.'}</p>
+ ${B?'':`<div class="box" style="margin:0 0 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1 1 320px"><b>Перенос из amoCRM.</b> Вся база контактов переедет сюда вместе со старыми сделками, этапами, датами, примечаниями и задачами, а переписка подтянется из Wahelp. Сделки с пометкой «из amoCRM» — пример того, как это будет выглядеть.</div><button class="btn" id="amohow">Как переносим</button></div>`}
+ <div class="row" style="margin-bottom:10px"><input type="search" id="cq" placeholder="Имя, телефон, @telegram или @instagram" value="${esc(S.q)}" style="max-width:420px"></div>
+ <div class="tabs">${['все','клиент','в работе','прогрев','отказ'].map(s=>`<button data-cf="${s}" class="${f===s?'on':''}">${s==='все'?'Все':s==='клиент'?(B?'Работали':'Действующие клиенты'):s==='в работе'?'В работе':s==='прогрев'?'Прогрев':'Отказы'} <span class="m">${cnt(s)}</span></button>`).join('')}</div>
+ <div class="scroll"><table class="stack"><thead><tr><th>${B?'Заказчик':'Контакт'}</th><th>Телефон</th><th>Telegram</th><th>Instagram</th><th>Статус</th><th>Сделок</th><th>Последняя сделка</th><th>Ведёт</th></tr></thead><tbody>
+ ${rows.map(p=>{const m=p.main,ok=sees(m),amo=p.ds.filter(d=>d.amo).length;return`<tr ${ok?`data-open="${m.id}"`:`data-foreign="${esc(USERS[m.resp]?.n||'')}"`} style="cursor:pointer"><td><b>${esc(m.parent)}</b>${p.kids.length?`<br><span class="m" style="color:var(--mute)">дети: ${p.kids.map(esc).join(', ')}</span>`:''}${m.contact?`<br><span class="m" style="color:var(--mute)">${esc(m.contact)}</span>`:''}</td>
+  <td style="white-space:nowrap">${esc(m.phone)}</td><td>${esc(m.tg||'—')}</td><td>${esc(m.ig||'—')}</td><td><span class="chip ${stc[p.st]}">${p.st}</span></td><td>${p.ds.length}${amo?`<br><span class="chip">из amoCRM: ${amo}</span>`:''}</td><td>${esc(p.ds[0].pipe)}: ${esc(p.ds[0].stage)}<br><span class="m" style="color:var(--mute)">${fmt(p.ds[0].created)}</span></td><td>${m.resp?esc(USERS[m.resp].n):'не назначен'}</td></tr>`}).join('')||`<tr><td colspan="8"><div class="empty">Никого не нашли. Если клиента нет в базе, создайте его кнопкой «Новая сделка» на доске.</div></td></tr>`}</tbody></table></div>`}
+
+function vDialogs(){const B=S.role==='b',all=Object.entries(S.chats).filter(([id])=>{const x=dealOf(+id);return x&&sees(x)}).sort((a,b)=>b[1].msgs.at(-1).t-a[1].msgs.at(-1).t);
+ const bk=id=>dealOf(+id).pipe==='Букинг',act=id=>!bk(id)&&isClient(dealOf(+id)),tab=B?'all':(S.dl||'new'),HB=S.role==='h'||S.role==='o';
+ const list=tab==='all'?all:all.filter(([id])=>tab==='act'?act(id):tab==='book'?bk(id):!act(id)&&!bk(id)),un=f=>all.filter(([id,c])=>c.unread&&f(id)).length;
+ const c=S.chat&&S.chats[S.chat];
+ return`<h1>Диалоги</h1><p class="sub">${B?'Переписка с заказчиками букинга. Менеджеры продаж её не видят.':'Новые обращения и действующие клиенты разделены: у тех, кто уже купил, свои вопросы (расписание, оплата, документы), и они не теряются среди заявок. Один номер — один диалог.'}</p>
+ ${B?'':`<div class="tabs">${[['new','Новые обращения',id=>!act(id)&&!bk(id)],['act','Действующие клиенты',act],...(HB?[['book','Букинг',bk]]:[]),['all','Все',()=>true]].map(([k,n,f])=>`<button data-dl="${k}" class="${tab===k?'on':''}">${n}${un(f)?`<span class="n">${un(f)}</span>`:''}</button>`).join('')}</div>`}
+ <div class="dlg ${c?'open':''}"><div class="list">${list.map(([id,ch])=>{const x=dealOf(+id),m=ch.msgs.at(-1),cl=!B&&act(id);
+  return`<div class="ci ${+id===S.chat?'on':''}" data-chat="${id}"><b>${esc(x.parent)}${cl?' <span class="chip ok" style="font-weight:600">клиент</span>':''}</b>${ch.unread?'<span class="u">1</span>':'<span></span>'}<span class="p">${m.me?'Вы: ':''}${esc(m.x)}</span><span class="chip ch">${m.ch||x.ch}</span></div>`}).join('')||'<div class="empty" style="padding:14px">Здесь пока пусто</div>'}</div>
+ <div class="chat">${c?ws(S.chat,false):'<div class="empty" style="padding:30px">Выберите диалог слева: откроется переписка и карточка клиента в одном окне.</div>'}</div></div>`}
+
+const RES=['Кастинг в офисе','Онлайн-встречи'];
+function vSched(){const sv=S.sv||'day',k=S.sday??1,mm=m=>{const d=dealOf(m.deal);return d&&d.pipe==='ON-Line'?1:0};
+ const head=`<h1>Расписание</h1><p class="sub">Как в Кроносе: кастинги в офисе и онлайн-встречи по дням. Записать клиента можно из его карточки или кликом по свободному времени.</p>
+ <div class="row" style="margin-bottom:10px"><div class="tabs" style="margin:0"><button data-sv="day" class="${sv==='day'?'on':''}">День</button><button data-sv="week" class="${sv==='week'?'on':''}">Неделя</button></div><button class="btn" id="clientview">Как клиент записывается сам</button></div>`;
+ if(sv==='week')return head+`<div class="week">${[0,1,2,3,4,5,6].map(k=>`<div class="wday"><h3><a data-sday="${k}" style="cursor:pointer">${dayLbl(k)}</a></h3>${CFG.slots.map(s=>{const ms=taken(slotT(k,s));
+  return`<div class="wslot"><div class="row" style="justify-content:space-between;gap:6px"><b>${s}</b><span class="m">${ms.length} из ${CFG.cap}</span></div>${ms.map(m=>{const d=dealOf(m.deal);return sees(d)?`<a data-open="${d.id}">${esc(title(d))}</a>`:'<span class="m">занято</span>'}).join('')}</div>`}).join('')}</div>`).join('')}</div>`;
+ const rows=[];for(let h=10;h<20;h++)rows.push(h+':00',h+':30');
+ const dm=S.meet.filter(m=>ymd(m.t)===ymd(at(k))),byKey={};dm.forEach(m=>{const d=new Date(m.t),t=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'),kk=mm(m)+'|'+t;(byKey[kk]=byKey[kk]||[]).push(m)});
+ let g=`<div class="ch" style="grid-column:1;grid-row:1;border-left:0"></div>${RES.map((r,i)=>`<div class="ch" style="grid-column:${i+2};grid-row:1">${r}</div>`).join('')}`;
+ rows.forEach((t,ri)=>{g+=`<div class="tm" style="grid-column:1;grid-row:${ri+2}">${t}</div>`;RES.forEach((r,ci)=>{const busy=byKey[ci+'|'+t],slot=ci===0?CFG.slots.includes(t.padStart(5,'0')):true;
+  g+=`<div class="cell ${slot&&!busy?'free':''}" ${slot&&!busy?`data-freeslot="${t}"`:''} style="grid-column:${ci+2};grid-row:${ri+2}"></div>`;
+  if(busy)g+=`<div class="blk ${ci?'on':''}" style="grid-column:${ci+2};grid-row:${ri+2}/span 2">${busy.map(m=>{const d=dealOf(m.deal);return sees(d)?`<a data-open="${d.id}">${t} ${esc(title(d))}</a>`:'<span>занято</span>'}).join('')}${ci===0?`<span class="m">${busy.length} из ${CFG.cap} мест</span>`:''}</div>`})});
+ return head+`<div class="tabs">${[0,1,2,3,4,5,6].map(i=>`<button data-sday="${i}" class="${k===i?'on':''}">${dayLbl(i)}</button>`).join('')}</div>
+ <div class="cal" style="grid-template-columns:64px repeat(${RES.length},minmax(170px,1fr))">${g}</div>
+ <p class="note" style="margin-top:10px">Бордовым — кастинги в офисе (до ${CFG.cap} детей на одно время), синим — онлайн-встречи. Окна и число мест меняются в «Настройках».</p>`}
+
+function vMe(){const u=me(),o=S.role==='o',U=o?{n:'Анна',r:'o'}:USERS[u],P=S.pref,cb='style="width:20px;height:20px;accent-color:var(--br)"';
+ const roleN={m:'Менеджер по продажам',h:'Руководитель отдела',o:'Владелец',b:'Букер'}[U.r];
+ const my=S.deals.filter(d=>d.resp===u&&d.created>=Date.now()-31*day),won=my.filter(wonish),sum=won.reduce((a,d)=>a+d.sum,0),plan=P.plan[u]||0;
+ const sales=my.filter(d=>d.pipe==='Продажи'),ci=PIPES['Продажи'].indexOf('2. Кастинг'),reached=sales.filter(d=>PIPES['Продажи'].indexOf(d.stage)>=ci&&!LOST.includes(d.stage)&&d.stage!=='3. Отмена').length;
+ const over=S.tasks.filter(t=>!t.done&&t.resp===u&&t.due<new Date(ymd(now)+'T00:00').getTime()).length;
+ const K=(n,l,w)=>`<div class="kpi ${w&&n?'warn':''}"><b>${n}</b><span>${l}</span></div>`;
+ const chk=(p,l)=>`<label class="row"><input type="checkbox" data-pref="${p}" ${P.notif[p]?'checked':''} ${cb}> ${l}</label>`;
+ return`<h1>Мой кабинет</h1><p class="sub">Личные показатели и настройки. Каждый сотрудник видит только свой кабинет, руководитель видит показатели всех.</p>
+ <div class="box mehead" style="margin-top:0"><span class="av">${esc(U.n.slice(0,2))}</span><div style="flex:1 1 200px"><b style="font-size:18px">${esc(U.n)}</b><div class="m" style="color:var(--mute)">${roleN}</div></div>
+  ${U.r==='m'?`<div class="fld"><label for="mstatus">Мой статус</label><select class="f" id="mstatus"><option value="on" ${P.status==='on'?'selected':''}>На смене, принимаю заявки</option><option value="pause" ${P.status==='pause'?'selected':''}>Перерыв, новые заявки не приходят</option><option value="off" ${P.status==='off'?'selected':''}>Не на смене</option></select></div>`:''}</div>
+ ${U.r==='m'||U.r==='b'?`<div class="box"><h3>Мой месяц</h3>${plan?`<div class="row" style="justify-content:space-between"><span>План продаж: ${plan.toLocaleString('ru-RU')} ₽</span><b>${sum.toLocaleString('ru-RU')} ₽ · ${Math.round(sum/plan*100)}%</b></div><div class="prog"><i style="--w:${Math.min(100,sum/plan*100)}%"></i></div>`:''}
+  <div class="kpis" style="margin-top:10px">${K(my.length,'заявок за 30 дней')}${K(won.length,'продаж')}${K(sales.length?Math.round(reached/sales.length*100)+'%':'—','дошли до кастинга')}${K('12 мин','среднее время первого ответа (пример)')}${K(over,'задач просрочено',1)}</div></div>`:''}
+ ${S.role==='h'||o?`<div class="box"><h3>Планы менеджеров на месяц</h3>${mgrs().map(m=>`<div class="srow"><span style="flex:0 0 120px">${esc(USERS[m].n)}</span><input type="text" inputmode="numeric" data-plan="${m}" value="${P.plan[m]||''}" style="max-width:160px" aria-label="План, ₽"> ₽</div>`).join('')}<p class="note" style="margin:6px 0 0">Менеджер видит свой план и прогресс в кабинете.</p></div>`:''}
+ <div class="grid2"><div class="box prefs"><h3>Уведомления</h3>${chk('new','Новая заявка мне')}${chk('msg','Клиент написал в мой чат')}${chk('due','Задача подходит к сроку (за 15 минут)')}${chk('tg','Дублировать уведомления в Telegram-бот на телефон')}${chk('sound','Звук в браузере')}</div>
+ <div class="box"><h3>Рабочий день</h3><div style="display:grid;gap:10px"><div class="fld"><label for="phours">Рабочие часы</label><input type="text" id="phours" value="${esc(P.hours)}"></div>
+  <div class="fld"><label for="pstart">Что открывать при входе</label><select class="f" id="pstart">${[['tasks','Задачи на сегодня'],['dialogs','Диалоги'],['board','Воронку']].map(([k,n])=>`<option value="${k}" ${P.start===k?'selected':''}>${n}</option>`).join('')}</select></div>
+  <div class="fld"><label for="ptheme">Оформление</label><select class="f" id="ptheme">${[['auto','Как на устройстве'],['light','Светлое'],['dark','Тёмное']].map(([k,n])=>`<option value="${k}" ${P.theme===k?'selected':''}>${n}</option>`).join('')}</select></div></div></div></div>
+ <div class="grid2"><div class="box"><h3>Подпись и мои шаблоны</h3><div class="fld"><label for="psign">Подпись в сообщениях</label><input type="text" id="psign" value="${esc(P.sign)}"></div>
+  ${P.myTpl.map((t,i)=>`<div style="margin-top:8px"><input type="text" data-mtt="${i}" value="${esc(t[0])}" style="margin-bottom:4px" aria-label="Название"><textarea data-mtx="${i}" aria-label="Текст">${esc(t[1])}</textarea></div>`).join('')}
+  <button class="btn s" id="addmytpl" style="margin-top:8px">Добавить свой шаблон</button><p class="note" style="margin:8px 0 0">Личные шаблоны видны только вам, общие задаёт руководитель.</p></div>
+ <div class="box"><h3>Вход и устройства</h3><div class="row" style="gap:6px;margin-bottom:8px"><span class="chip ok">пароль + код из приложения</span></div>
+  <div class="srow"><span style="flex:1">Ноутбук · Chrome · офис</span><span class="chip">сейчас</span></div><div class="srow"><span style="flex:1">Телефон · Safari</span><span class="m">вчера, 21:40</span><button class="btn s" data-endsess>Завершить</button></div>
+  <button class="btn s" data-chpass style="margin-top:8px">Сменить пароль</button></div></div>`}
+
+const INTEG=[
+ ['Сайт monemsk.ru (Тильда)','подключится на этапе 4',['Заявка с любой формы сайта сразу становится сделкой в «Продажи: Распределенные»','Сохраняются метки UTM: с какой рекламы и кампании пришёл человек','Если номер уже есть в базе, заявка уходит прежнему менеджеру, двойника нет'],'Тильда сама отправляет заявки на адрес CRM. Пароли от Тильды не нужны.',''],
+ ['Яндекс Директ и Метрика','подключится на этапе 4',['Номер клика и метки UTM записываются в сделку','CRM сообщает Метрике, кто дошёл до кастинга и кто купил: Директ учится приводить покупателей, а не просто заявки','Отчёт по каждой кампании: потрачено → заявки → кастинги → продажи'],'Официальный доступ Яндекса с ключом только на нужные действия. Ключ можно отозвать в любой момент.',''],
+ ['Wahelp: WhatsApp, Telegram, MAX','подключится на этапе 3',['Вся переписка менеджеров приходит в «Диалоги», ответы уходят из CRM','Номера и аккаунты остаются в Wahelp, как сейчас'],'Подключение номеров держит Wahelp, CRM получает только сообщения.',''],
+ ['ВКонтакте','после этапа 3',['Сообщения сообщества приходят в «Диалоги» вместе с остальными мессенджерами','Заявки из лид-форм рекламы ВК сразу становятся сделками'],'Официальный доступ ВК для сообществ: ключ сообщества, без логина и пароля сотрудников. Ключ отзывается в настройках сообщества.',''],
+ ['Instagram','решить после разблокировки @mone_msk',['Сообщения из Direct в «Диалогах»','Комментарии с вопросом о цене становятся заявками'],'Только официальный доступ Meta для бизнес-аккаунтов или через Wahelp. Без передачи логина и пароля.','Сервисы, которые входят в Instagram по логину и паролю или собирают данные в обход правил, ведут к блокировкам. Работу с сервисами Meta в России нужно согласовать с юристом.'],
+ ['Telegram-бот уведомлений','этап 4',['Менеджер получает на телефон: новая заявка, клиент написал, задача горит','Кнопка «Открыть в CRM» прямо из уведомления'],'Бот только присылает уведомления, клиентских данных в Telegram не хранится, кроме имени и ссылки.',''],
+ ['Нейропродавец и Суфлёр','этап 6',['Суфлёр подсказывает менеджеру ответ прямо в окне переписки','Нейропродавец ведёт первые сообщения и записывает на кастинг по правилам агентства'],'Работают внутри CRM на российском сервере, имена и телефоны в чужие сервисы не уходят.',''],
+ ['Телефония','позже, по решению',['Звонок из карточки одной кнопкой','Запись разговора и пропущенные звонки в ленте сделки'],'Подключается к российскому оператору телефонии.','']];
+const SX={
+ fields:cb=>`<p class="note">Свои поля для карточки сделки или контакта: менеджер заполняет их в правой колонке окна, по ним можно искать и фильтровать.</p><div class="scroll"><table><thead><tr><th>Поле</th><th>Тип</th><th>Где</th><th>Правило</th><th></th></tr></thead><tbody>${S.fields.map((f,i)=>`<tr><td>${esc(f[0])}</td><td>${esc(f[1])}</td><td>${esc(f[2])}</td><td>${esc(f[3]||'—')}</td><td><button class="btn s" data-delfield="${i}">Удалить</button></td></tr>`).join('')}</tbody></table></div>
+  <div class="row" style="margin-top:12px"><input type="text" id="nf1" placeholder="Название поля" style="max-width:220px"><select class="f" id="nf2">${['текст','число','список','дата','да / нет','ссылка','файл'].map(x=>`<option>${x}</option>`).join('')}</select><select class="f" id="nf3"><option>сделка</option><option>контакт</option></select><button class="btn p" id="addfield">Добавить поле</button></div>`,
+ auto:cb=>`<p class="note">Автодействия делают рутину за менеджера: когда сделка попадает на этап или что-то случается, система сама ставит задачу, напоминает или зовёт руководителя. Сообщения клиентам автоматически не уходят без вашего решения.</p>
+  ${S.rules.map((r,i)=>`<div class="box" style="margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input type="checkbox" data-rule="${i}" ${r.on?'checked':''} ${cb} aria-label="Включено"><div style="flex:1 1 260px"><b>Когда:</b> ${esc(r.w)}<br><b>Что сделать:</b> ${esc(r.a)}</div><button class="btn s" data-delrule="${i}">Удалить</button></div>`).join('')}
+  <div class="box"><h3>Новое правило</h3><div style="display:grid;gap:8px"><select class="f" id="nr1">${Object.keys(PIPES).flatMap(p=>PIPES[p].map(s=>p+' → '+s)).concat(['Клиент ждёт ответа больше 30 минут','Сделка стоит на одном этапе дольше 3 дней','Задача просрочена','Новая заявка с сайта или рекламы']).map(x=>`<option>${esc(x)}</option>`).join('')}</select>
+  <select class="f" id="nr2">${['Поставить задачу ответственному','Уведомить руководителя','Сменить ответственного (по очереди)','Перенести в другую воронку','Предложить менеджеру шаблон сообщения','Подсветить сделку красным'].map(x=>`<option>${x}</option>`).join('')}</select><button class="btn p" id="addrule" style="justify-self:start">Добавить правило</button></div></div>`,
+ integr:cb=>`<p class="note">Как CRM связывается с сайтом, рекламой и мессенджерами. Правило безопасности для всех: только официальные способы подключения, никаких паролей от чужих аккаунтов, любой доступ можно отозвать.</p><div class="icards">${INTEG.map(([n,st,li,safe,risk])=>`<div class="icard"><h4>${n}</h4><span class="chip" style="align-self:flex-start">${st}</span><ul>${li.map(x=>`<li>${x}</li>`).join('')}</ul><div class="safe">${safe}</div>${risk?`<div class="risk">${risk}</div>`:''}<button class="btn s" data-integ="${esc(n)}">Подключить</button></div>`).join('')}</div>`,
+ amo:cb=>`<p class="note">Перенос делается один раз, на этапе 5, с проверкой: сколько было в amoCRM и сколько стало здесь, по каждой воронке и менеджеру. Ниже — как это будет выглядеть (цифры примерные).</p>
+  <div class="kpis">${[['контакты','перенесены'],['дети','привязаны к родителям'],['сделки','со всеми этапами и датами'],['примечания и задачи','в ленте сделки'],['история изменений','кто и когда менял этап'],['переписка','из Wahelp, по номеру телефона']].map(([a,b])=>`<div class="kpi"><b style="font-size:18px">${a}</b><span>${b}</span></div>`).join('')}</div>
+  <div class="box"><h3>Как идёт перенос</h3><ol style="margin:0;padding-left:20px"><li>Пробный перенос в копию CRM: смотрим вместе с вами, всё ли на месте.</li><li>Сверка цифр: контакты, сделки, суммы, этапы по каждой воронке.</li><li>Склейка двойников по телефону: одна семья — одна карточка, все старые сделки внутри.</li><li>Окончательный перенос в выходной день, менеджеры с понедельника работают уже здесь.</li><li>amoCRM остаётся открытой только для чтения на время, которое вы решите.</li></ol></div>
+  <p class="note" style="margin-top:10px">Пример: у Екатерины Зайцевой и Елены Смирновой есть старые сделки с пометкой «из amoCRM», их видно в «Сделках клиента» справа в окне.</p>`};
+const pipeVisHtml=p=>`<div class="box" style="margin:0 0 12px"><b>Кто видит воронку «${esc(p)}»:</b> ${esc(PVIS[p]||'менеджеры продаж')}, а также руководитель и владелец.${p==='Букинг'?' Сделки букеров не попадают к менеджерам продаж, переписка с брендами тоже.':''}</div>`;
+STABS.splice(STABS.findIndex(x=>x[0]==='pipes')+1,0,['fields','Поля карточки'],['auto','Автодействия']);
+STABS.splice(STABS.findIndex(x=>x[0]==='chan'),1,['integr','Интеграции'],['amo','Перенос из amoCRM']);
+function amoModal(){modal(`<h3>Как переносим базу из amoCRM</h3><p>Переезжают все контакты, дети, сделки со всеми этапами и датами, примечания, задачи, ответственные и источники заявок. Переписка подтягивается из Wahelp по номеру телефона. Двойники склеиваются: одна семья — одна карточка со всеми старыми сделками.</p><p>Сначала пробный перенос и сверка цифр вместе с вами, потом окончательный в выходной день. amoCRM остаётся открытой только для чтения.</p><div class="row" style="justify-content:flex-end"><button class="btn p" data-mclose>Понятно</button></div>`)}
+function clientModal(){const k=Math.min(6,(S.cvk??1));modal(`<h3>Так клиент записывается сам</h3><p class="note" style="margin:0 0 10px">Ссылку можно ставить на сайт, в рекламу и в ответы менеджеров. Запись сразу появляется в расписании и в сделке.</p>
+ <div class="cpage"><div class="ct"><b>mone</b> ma<br><span style="font-family:Inter;font-size:14px">Бесплатный кастинг в агентство</span></div><div class="cb"><div class="tabs" style="margin:0">${[1,2,3,4].map(i=>`<button data-cvk="${i}" class="${k===i?'on':''}">${dayLbl(i)}</button>`).join('')}</div>
+ <div class="slots">${CFG.slots.map(s=>{const free=CFG.cap-taken(slotT(k,s)).length;return`<button ${free<=0?'disabled':''}>${s}<small>${free<=0?'мест нет':'есть места'}</small></button>`}).join('')}</div>
+ <input type="text" placeholder="Имя родителя" aria-label="Имя родителя"><input type="text" placeholder="Телефон" aria-label="Телефон"><label class="row" style="gap:8px;font-size:13px"><input type="checkbox" style="width:18px;height:18px"> Согласен на обработку персональных данных</label><button class="btn p" disabled>Записаться</button></div></div>
+ <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-mclose>Закрыть</button></div>`)}
+document.addEventListener('click',e=>{if(!e.target.closest('.gs'))$('#gres')?.classList.remove('on');
+ const el=e.target.closest('[data-dl],[data-cf],[data-sv],[data-sday],[data-cvk],[data-freeslot],[data-foreign],[data-gall],[data-gclose],[data-integ],[data-delfield],[data-delrule],[data-endsess],[data-chpass],#amohow,#clientview,#addfield,#addrule,#addmytpl');if(!el)return;const ds=el.dataset;
+ if(ds.dl){S.dl=ds.dl;S.chat=null;render()}
+ if(ds.cf){S.cf=ds.cf;render()}
+ if(ds.sv){S.sv=ds.sv;render()}
+ if(ds.sday){S.sday=+ds.sday;S.sv='day';render()}
+ if(ds.cvk){S.cvk=+ds.cvk;clientModal()}
+ if(ds.freeslot)toast('Свободно в '+ds.freeslot+'. Чтобы записать, откройте карточку клиента и нажмите «Записать на кастинг»');
+ if('foreign' in ds&&!ds.open)toast('Клиента ведёт '+(ds.foreign||'другой менеджер')+'. Открыть карточку может он или руководитель');
+ if('gall' in ds){S.q=S.gq;$('#gres').classList.remove('on');location.hash='#clients';render()}
+ if('gclose' in ds)$('#gres').classList.remove('on');
+ if(ds.integ)toast('В прототипе ничего не подключается: «'+ds.integ+'» подключим на своём этапе');
+ if(ds.delfield){S.fields.splice(+ds.delfield,1);render()}
+ if(ds.delrule){S.rules.splice(+ds.delrule,1);render()}
+ if('endsess' in ds){el.closest('.srow').remove();toast('Сеанс на телефоне завершён')}
+ if('chpass' in ds)toast('В рабочей версии откроется смена пароля с подтверждением кодом');
+ if(el.id==='amohow')amoModal();
+ if(el.id==='clientview')clientModal();
+ if(el.id==='addfield'){const n=$('#nf1').value.trim();if(!n)return toast('Напишите название поля');S.fields.push([n,$('#nf2').value,$('#nf3').value,'']);toast('Поле добавлено');render()}
+ if(el.id==='addrule'){S.rules.push({on:true,w:$('#nr1').value,a:$('#nr2').value});toast('Правило добавлено');render()}
+ if(el.id==='addmytpl'){S.pref.myTpl.push(['Новый шаблон','Текст']);render()}
+ save()});
+document.addEventListener('change',e=>{const t=e.target,ds=t.dataset;
+ if(t.id==='srcf'){S.src=t.value;render()}
+ if(ds.pref){S.pref.notif[ds.pref]=t.checked;toast('Сохранено')}
+ if(t.id==='mstatus'){S.pref.status=t.value;USERS[me()].dist=t.value==='on';toast(t.value==='on'?'Вы на смене: новые заявки будут приходить вам':'Новые заявки пока будут уходить другим менеджерам')}
+ if(t.id==='phours'){S.pref.hours=t.value;toast('Сохранено')}
+ if(t.id==='pstart'){S.pref.start=t.value;toast('При следующем входе откроется этот экран')}
+ if(t.id==='ptheme'){S.pref.theme=t.value;applyTheme()}
+ if(t.id==='psign'){S.pref.sign=t.value;toast('Подпись сохранена')}
+ if(ds.mtt)S.pref.myTpl[+ds.mtt][0]=t.value;
+ if(ds.mtx)S.pref.myTpl[+ds.mtx][1]=t.value;
+ if(ds.plan){S.pref.plan[+ds.plan]=parseInt(digits(t.value))||0;toast('План сохранён')}
+ if(ds.rule){S.rules[+ds.rule].on=t.checked;toast(t.checked?'Правило включено':'Правило выключено')}
+ save()});
+document.addEventListener('input',e=>{if(e.target.id==='gq'){S.gq=e.target.value;const r=$('#gres');r.innerHTML=gresHtml();r.classList.toggle('on',!!S.gq.trim())}});
+document.addEventListener('keydown',e=>{if(e.target.id==='gq'&&e.key==='Enter'){S.q=S.gq;$('#gres').classList.remove('on');location.hash='#clients';render()}});
+function hdr(){applyTheme();const n=S.role==='o'?'Анна':(USERS[me()]?.n||'');const a=$('#meav');if(a)a.textContent=n.slice(0,2)}
+
 const hot=window.claude?.hot;
 const cid=()=>S.open||(cur()==='dialogs'?S.chat:null);
 const save=()=>hot?.snapshot?.(()=>({S,seq}));
-const me=()=>S.role==='m'?1:9;
-const sees=d=>S.role!=='m'||d.resp===1||d.resp==null;
+const me=()=>({m:1,b:5})[S.role]||9;
+const sees=d=>!!d&&(S.role==='b'?d.pipe==='Букинг':S.role==='m'?d.pipe!=='Букинг'&&(d.resp===1||d.resp==null):true);
 const vis=()=>S.deals.filter(sees);
 const dealOf=id=>S.deals.find(d=>d.id===id);
 const yrs=n=>{const a=n%10,b=n%100;return n+' '+(a===1&&b!==11?'год':a>=2&&a<=4&&(b<12||b>14)?'года':'лет')};
@@ -479,17 +700,17 @@ const title=d=>d.child?d.child+', '+yrs(d.age):d.parent;
 const kindOf=s=>WON.includes(s)?'won':LOST.includes(s)?'lost':'open';
 
 /* навигация */
-const views=()=>{const v=[['tasks','Задачи'],['board','Воронка'],['dialogs','Диалоги'],['sched','Расписание'],['clients','Клиенты']];if(S.role!=='m')v.push(['report','Сводка'],['settings','Настройки']);return v};
+const views=()=>{const r=S.role,v=[['tasks','Задачи'],['board','Воронка'],['dialogs','Диалоги']];if(r!=='b')v.push(['sched','Расписание']);v.push(['clients',r==='b'?'Заказчики':'Контакты']);if(r==='h'||r==='o')v.push(['report','Сводка'],['settings','Настройки']);v.push(['me','Кабинет']);return v};
 function navHtml(cur){const over=myTasks().over.length+myTasks().today.length,un=Object.entries(S.chats).filter(([d,c])=>c.unread&&sees(dealOf(+d))).length;
- return views().map(([k,n])=>`<a href="#${k}" class="${cur===k?'on':''}">${n}${k==='tasks'&&over?`<span class="n">${over}</span>`:''}${k==='dialogs'&&un?`<span class="n">${un}</span>`:''}</a>`).join('')}
-const cur=()=>views().some(v=>v[0]===location.hash.slice(1))?location.hash.slice(1):'tasks';
+ return views().filter(v=>v[0]!=='me').map(([k,n])=>`<a href="#${k}" class="${cur===k?'on':''}">${n}${k==='tasks'&&over?`<span class="n">${over}</span>`:''}${k==='dialogs'&&un?`<span class="n">${un}</span>`:''}</a>`).join('')}
+const cur=()=>views().some(v=>v[0]===location.hash.slice(1))?location.hash.slice(1):(views().some(v=>v[0]===S.pref?.start)?S.pref.start:'tasks');
 
 function myTasks(){const st=new Date(ymd(now)+'T00:00').getTime(),en=st+day,uid=me();
- const mine=S.tasks.filter(t=>!t.done&&(S.role==='m'?t.resp===1:true)&&sees(dealOf(t.deal)));
+ const mine=S.tasks.filter(t=>!t.done&&(S.role==='m'||S.role==='b'?t.resp===me():true)&&sees(dealOf(t.deal)));
  return{over:mine.filter(t=>t.due<st).sort((a,b)=>a.due-b.due),today:mine.filter(t=>t.due>=st&&t.due<en).sort((a,b)=>a.due-b.due),later:mine.filter(t=>t.due>=en).sort((a,b)=>a.due-b.due)}}
 
-function render(){const v=cur();$('#nav').innerHTML=navHtml(v);$('#nav2').innerHTML=navHtml(v);
- $('#view').innerHTML=({tasks:vTasks,board:vBoard,dialogs:vDialogs,clients:vClients,sched:vSched,report:vReport,settings:vSettings})[v]();
+function render(){hdr();const v=cur();$('#nav').innerHTML=navHtml(v);$('#nav2').innerHTML=navHtml(v);
+ $('#view').innerHTML=({tasks:vTasks,board:vBoard,dialogs:vDialogs,clients:vClients,sched:vSched,report:vReport,settings:vSettings,me:vMe})[v]();
  if(S.open)openDeal(S.open,true);scrollFeed();save()}
 
 function vTasks(){const g=myTasks(),n=g.over.length+g.today.length;
@@ -498,10 +719,10 @@ function vTasks(){const g=myTasks(),n=g.over.length+g.today.length;
  return`<h1>${S.role==='m'?'Ваш день':'Задачи отдела'}</h1><p class="sub">${n?`На сегодня ${n} ${n===1?'дело':n<5?'дела':'дел'}, из них просрочено ${g.over.length}.`:'На сегодня всё сделано.'}</p>
  <div class="groups">${box('over','Просрочено',g.over)}${box('','Сегодня',g.today)}${box('','Позже',g.later)}</div>`}
 
-function vBoard(){const st=PIPES[S.pipe];let ds=vis().filter(d=>d.pipe===S.pipe);if(S.mine)ds=ds.filter(d=>d.resp===me());
+function vBoard(){if(!canPipe(S.pipe))S.pipe=Object.keys(PIPES).find(canPipe);const st=PIPES[S.pipe];let ds=vis().filter(d=>d.pipe===S.pipe);if(S.mine)ds=ds.filter(d=>d.resp===me());if(S.src&&S.pipe!=='Букинг')ds=ds.filter(d=>srcGroup(d.src)===S.src);
  const f=key(S.bq||'');if(f)ds=ds.filter(d=>key(d.parent+' '+d.child+' '+d.phone).includes(f)||digits(d.phone).includes(digits(f)||'#'));
- const head=`<h1>Воронка</h1><div class="tabs">${Object.keys(PIPES).map(p=>`<button data-pipe="${p}" class="${p===S.pipe?'on':''}">${p}</button>`).join('')}</div>
- <div class="row" style="margin-bottom:12px"><input type="search" id="bq" placeholder="Найти на доске: имя или телефон" value="${esc(S.bq||'')}" style="max-width:340px">
+ const head=`<h1>Воронка</h1><div class="tabs">${Object.keys(PIPES).filter(canPipe).map(p=>`<button data-pipe="${p}" class="${p===S.pipe?'on':''}">${p}</button>`).join('')}</div>
+ <div class="row" style="margin-bottom:12px"><input type="search" id="bq" placeholder="Найти на доске: имя или телефон" value="${esc(S.bq||'')}" style="max-width:340px">${srcSel()}
  <div class="tabs" style="margin:0"><button data-mode="board" class="${S.mode==='board'?'on':''}">Доска</button><button data-mode="list" class="${S.mode==='list'?'on':''}">Список</button></div>
  ${S.role!=='m'?`<label class="row" style="gap:6px"><input type="checkbox" id="mine" ${S.mine?'checked':''} style="width:20px;height:20px;accent-color:var(--br)"> только мои</label>`:''}
  <button class="btn p" id="newdeal">Новая сделка</button></div>
@@ -511,20 +732,7 @@ function vBoard(){const st=PIPES[S.pipe];let ds=vis().filter(d=>d.pipe===S.pipe)
   return`<div class="col ${kindOf(s)}" data-col="${esc(s)}"><h3>${esc(s)}<span>${c.length}${sum?' · '+sum.toLocaleString('ru-RU')+' ₽':''}</span></h3>${c.map(card).join('')}</div>`}).join('')}</div>`}
 function card(d){const tk=S.tasks.filter(t=>t.deal===d.id&&!t.done).sort((a,b)=>a.due-b.due)[0],over=tk&&tk.due<new Date(ymd(now)+'T00:00').getTime(),un=S.chats[ck(d)]?.unread;
  return`<div class="deal" draggable="true" data-open="${d.id}" data-drag="${d.id}"><div class="nm">${esc(title(d))}</div><div class="m">${esc(d.parent)}${d.child?'':' · '+esc(d.aud)} · ${esc(d.city)}</div>
- <div class="ft"><span class="row" style="gap:5px"><span class="chip ch">${d.ch}</span>${un?'<span class="chip red">новое</span>':''}${d.repeat?'<span class="chip ch">повторно</span>':''}${tk?`<span class="chip ${over?'red':''}">${over?'просрочено':fmt(tk.due).split(' ')[0]}</span>`:'<span class="chip">нет задачи</span>'}</span><span class="av ${d.resp?'':'none'}" title="${d.resp?esc(USERS[d.resp].n):'не назначен'}">${esc(ini(d.resp))}</span></div></div>`}
-
-function vClients(){const q=key(S.q.trim()),qd=digits(S.q);let r=[];
- if(q)r=S.deals.filter(d=>sees(d)||S.role==='m').filter(d=>key(d.parent+' '+d.child).includes(q)||(qd.length>=3&&digits(d.phone).includes(qd)));
- return`<h1>Клиенты</h1><p class="sub">Ищите по имени родителя, ребёнка или по телефону в любом формате. «Алена» найдёт «Алёну».</p>
- <input type="search" id="cq" placeholder="Например: Алена или 8 555 100" value="${esc(S.q)}" style="max-width:460px" autofocus>
- <div class="res">${q?(r.length?r.map(d=>`<div class="deal" data-open="${d.id}"><div><div class="nm">${esc(d.parent)}${d.child?' → '+esc(d.child)+', '+yrs(d.age):''}</div><div class="m">${esc(d.phone)} · ${esc(d.city)} · ${esc(d.pipe)}: ${esc(d.stage)}</div></div><span class="row" style="gap:6px"><span class="chip ch">${d.ch}</span>${sees(d)?'':'<span class="chip">ведёт '+esc(USERS[d.resp].n)+'</span>'}</span></div>`).join(''):'<div class="empty">Никого не нашли. Можно создать нового клиента кнопкой «Новая сделка» на доске.</div>'):''}</div>`}
-
-function vDialogs(){const list=Object.entries(S.chats).filter(([d])=>sees(dealOf(+d))).sort((a,b)=>b[1].msgs.at(-1).t-a[1].msgs.at(-1).t);
- const c=S.chat&&S.chats[S.chat],d=S.chat&&dealOf(S.chat);
- return`<h1>Диалоги</h1><p class="sub">Один номер телефона — один диалог: WhatsApp, Telegram и MAX одного человека собираются в одну переписку с самого начала, повторное обращение не создаёт новую сделку. На этапе 3 сюда подключится Wahelp, сейчас переписка выдуманная.</p>
- <div class="dlg ${c?'open':''}"><div class="list">${list.map(([id,ch])=>{const x=dealOf(+id),m=ch.msgs.at(-1);
-  return`<div class="ci ${+id===S.chat?'on':''}" data-chat="${id}"><b>${esc(x.parent)}</b>${ch.unread?'<span class="u">1</span>':'<span></span>'}<span class="p">${m.me?'Вы: ':''}${esc(m.x)}</span><span class="chip ch">${m.ch||x.ch}</span></div>`}).join('')}</div>
- <div class="chat">${c?ws(S.chat,false):'<div class="empty" style="padding:30px">Выберите диалог слева: откроется переписка и карточка клиента в одном окне.</div>'}</div></div>`}
+ <div class="ft"><span class="row" style="gap:5px"><span class="chip ch">${d.ch}</span>${un?'<span class="chip red">новое</span>':''}${d.repeat?'<span class="chip ch">повторно</span>':''}${d.amo?'<span class="chip">из amoCRM</span>':''}${tk?`<span class="chip ${over?'red':''}">${over?'просрочено':fmt(tk.due).split(' ')[0]}</span>`:'<span class="chip">нет задачи</span>'}</span><span class="av ${d.resp?'':'none'}" title="${d.resp?esc(USERS[d.resp].n):'не назначен'}">${esc(ini(d.resp))}</span></div></div>`}
 
 /* рабочее окно: переписка, примечания и карточка вместе */
 function ws(id,inDrawer){const d=dealOf(id);if(!d)return'';
@@ -548,8 +756,8 @@ function ws(id,inDrawer){const d=dealOf(id);if(!d)return'';
   ${chat?`<span class="chip">${chat.who?'чат ведёт '+esc(USERS[chat.who].n):'чат никто не ведёт'}</span>${chat.who!==me()?'<button class="btn s" id="take">Взять чат себе</button>':''}`:''}</div></div>
   ${inDrawer?'<button class="x" id="close" aria-label="Закрыть">×</button>':''}</div>
   <div class="ctl"><div class="fld"><label for="dstage">${esc(d.pipe)}: этап</label><select class="f" id="dstage">${st.map(s=>`<option ${s===d.stage?'selected':''}>${esc(s)}</option>`).join('')}</select></div>
-  <div class="fld"><label for="dresp">Ответственный</label><select class="f" id="dresp" ${canResp?'':'disabled title="Менять ответственного может руководитель"'}><option value="">не назначен</option>${mgrs().map(u=>`<option value="${u}" ${d.resp===u?'selected':''}>${esc(USERS[u].n)}</option>`).join('')}</select></div>
-  <button class="btn" id="book">${d.pipe==='ON-Line'?'Назначить встречу':'Записать на кастинг'}</button></div>
+  <div class="fld"><label for="dresp">Ответственный</label><select class="f" id="dresp" ${canResp?'':'disabled title="Менять ответственного может руководитель"'}><option value="">не назначен</option>${(d.pipe==='Букинг'?bookers():mgrs()).map(u=>`<option value="${u}" ${d.resp===u?'selected':''}>${esc(USERS[u].n)}</option>`).join('')}</select></div>
+  ${d.pipe==='Букинг'?'':`<button class="btn" id="book">${d.pipe==='ON-Line'?'Назначить встречу':'Записать на кастинг'}</button>`}</div>
   <div class="stagebar" style="margin:0">${st.filter(s=>!LOST.includes(s)).map((s,i)=>`<i class="${i<=idx&&!LOST.includes(d.stage)?'on':''}"></i>`).join('')}</div></div>
  <div class="mt"><button data-mtab="chat" class="${(S.mtab||'chat')==='chat'?'on':''}">Переписка</button><button data-mtab="card" class="${S.mtab==='card'?'on':''}">Карточка</button></div>
  <div class="wsb" data-m="${S.mtab||'chat'}"><div class="fc">
@@ -561,7 +769,7 @@ function ws(id,inDrawer){const d=dealOf(id);if(!d)return'';
   <div class="cm"><div class="cmt">${[['msg','Сообщение клиенту'],['note','Примечание'],['task','Задача']].map(([k,n])=>`<button type="button" data-cmode="${k}" class="${cm===k?'on':''}">${n}</button>`).join('')}</div>${comp}</div>
  </div>
  <div class="side">
-  <div class="box"><h3>Клиент</h3><div class="grid2">${F('Для кого',d.aud)}${F('Город',d.city)}${d.child?F('Ребёнок',d.child):''}${F('Возраст',yrs(d.age))}${F('Рост',d.h?d.h+' см':'')}${F('Опыт','нет')}</div></div>
+  ${d.pipe==='Букинг'?`<div class="box"><h3>Заказчик</h3><div class="grid2">${F('Контакт',d.contact)}${F('Задача',d.job)}${F('Модели в подаче',d.models)}${F('Гонорар',d.sum?d.sum.toLocaleString('ru-RU')+' ₽':'по договору')}</div><p class="note" style="margin:8px 0 0">Модель утверждает только бренд. Сделку видят букеры и руководство.</p></div>`:`<div class="box"><h3>Клиент</h3><div class="grid2">${F('Для кого',d.aud)}${F('Город',d.city)}${d.child?F('Ребёнок',d.child):''}${F('Возраст',yrs(d.age))}${F('Рост',d.h?d.h+' см':'')}${F('Опыт','нет')}${F('Telegram',d.tg)}${F('Instagram',d.ig)}</div></div>`}
   ${sideExtra(d)}
   <div class="box"><h3>Задачи <span class="chip">${tasks.filter(t=>!t.done).length}</span></h3>${tasks.filter(t=>!t.done).map(t=>`<label class="task" style="margin-bottom:6px"><input type="checkbox" data-done="${t.id}"><div><div class="t">${esc(t.text)}</div><div class="m">${fmt(t.due)} · ${esc(USERS[t.resp].n)}</div></div></label>`).join('')||'<div class="empty">Открытых задач нет</div>'}</div>
   <div class="box"><h3>Согласия</h3><div class="row" style="gap:6px;margin-bottom:8px"><span class="chip ok">данные: ${esc(d.pd)}</span></div>
@@ -617,7 +825,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-open],[da
 });
 document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.done){const k=S.tasks.find(x=>x.id===+t.dataset.done);k.done=Date.now();toast('Задача выполнена',()=>{k.done=null;render()});render()}
- if(t.id==='role'){S.role=t.value;S.mine=false;S.open=null;closeDeal();render()}
+ if(t.id==='role'){S.role=t.value;S.mine=false;S.open=null;S.chat=null;S.dl='new';closeDeal();render()}
  if(t.id==='mine'){S.mine=t.checked;render()}
  if(t.id==='dstage'){move(dealOf(cid()),t.value)}
  if(t.id==='dresp'){const d=dealOf(cid());d.resp=t.value?+t.value:null;d.hist.push({t:Date.now(),k:'Ответственный',x:t.value?USERS[+t.value].n:'не назначен'});toast('Ответственный изменён');render()}
